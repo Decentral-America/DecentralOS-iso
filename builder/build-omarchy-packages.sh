@@ -59,6 +59,18 @@ for pkg in "${packages[@]}"; do
     exit 1
   fi
   cp -a "/omarchy-pkgs/pkgbuilds/$pkg" "$pkg_work"
+  # MIT: every copy of Omarchy keeps its copyright and permission notice, and
+  # the runtime and settings recipes do not install it.
+  if [[ $pkg == "$OMARCHY_RUNTIME_PACKAGE" || $pkg == "$OMARCHY_SETTINGS_PACKAGE" ]]; then
+    cat >>"$pkg_work/PKGBUILD" <<'LICENSE_NOTICE'
+
+eval "upstream_$(declare -f package)"
+package() {
+  upstream_package
+  install -Dm644 "$OMARCHY_SRC/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
+LICENSE_NOTICE
+  fi
   chown -R builder:builder "$pkg_work"
 
   su builder -c "
